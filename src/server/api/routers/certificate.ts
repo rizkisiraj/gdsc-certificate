@@ -98,31 +98,56 @@ export const certificateRouter = createTRPCRouter({
   claimCert: protectedProcedure
     .input(
       z.object({
+        id: z.string(),
+        name: z.string(),
         eventId: z.string(),
         userId: z.string(),
+        validUntil: z.date(),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      return ctx.prisma.certificate.create({
-        data: {
-          name: "Menghadiri",
+      const existingCertificate = await ctx.prisma.certificate.findFirst({
+        where: {
+          id: input.id,
+          userId: input.userId,
+        },
+      });
+
+      if (existingCertificate) {
+        throw new Error("Sertifikat sudah diklaim oleh pengguna ini.");
+      }
+
+      return ctx.prisma.certificate.upsert({
+        where: {
+          id: input.id,
+        },
+        update: {
+          name: input.name,
+          validUntil: input.validUntil,
+          eventId: input.eventId,
+          userId: input.userId,
+        },
+        create: {
+          id: input.id,
+          name: input.name,
+          validUntil: input.validUntil,
           eventId: input.eventId,
           userId: input.userId,
         },
       });
     }),
 
-  checkCertByUserIdAndEventId: protectedProcedure
+  checkCertByUserIdAndCertificateId: protectedProcedure
     .input(
       z.object({
-        eventId: z.string(),
+        certificateId: z.string(),
         userId: z.string(),
       })
     )
     .query(async ({ ctx, input }) => {
       return ctx.prisma.certificate.findFirst({
         where: {
-          eventId: input.eventId,
+          id: input.certificateId,
           userId: input.userId,
         },
       });
