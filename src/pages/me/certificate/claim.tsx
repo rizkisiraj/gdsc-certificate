@@ -18,14 +18,23 @@ const MeCertificateClaim: NextPage = () => {
   const [scanResult, setScanResult] = useState<string | null>(null);
   const { data: user, status } = useSession({ required: true });
 
-  const userCert = api.certificate.checkCertByUserIdAndEventId.useQuery(
-    { eventId: String(scanResult), userId: String(user?.user.id) },
-    { enabled: scanResult != null && status == "authenticated" }
+  const extractIdFromUrl = (url: string) => {
+    const segments = url.split("/");
+    return segments[segments.length - 1];
+  };
+
+  const certificateId = scanResult ? extractIdFromUrl(scanResult) : null;
+
+  const userCert = api.certificate.checkCertByUserIdAndCertificateId.useQuery(
+    { certificateId: String(certificateId), userId: String(user?.user.id) },
+    { enabled: certificateId != null && status == "authenticated"}
   );
 
-  const event = api.event.getById.useQuery(
-    { id: String(scanResult) },
-    { enabled: scanResult != null }
+  // const eventId = userCert.data?.eventId; 
+
+  const event = api.certificate.getById.useQuery(
+    { id: String(certificateId) },
+    { enabled: certificateId != null }
   );
 
   const claimCertMutation = api.certificate.claimCert.useMutation({
@@ -34,21 +43,45 @@ const MeCertificateClaim: NextPage = () => {
       alert("berhasil");
       void router.push("/me/certificate");
     },
+    onError(error) {
+      alert(error.message || "Terjadi kesalahan saat klaim sertifikat.");
+    },
   });
+ 
+  const certificateName = event.data?.name; 
 
   const claimCert = () => {
+    console.log("UserCert Data:", userCert.data);
     if (userCert.data?.id) {
       return alert("Akun anda sudah mempunyai sertifikat");
     }
 
-    if (event.data?.isClaimEnable == false) {
-      return alert("Acara tidak aktif.");
+    // if (event.data?.isClaimEnable === false) {
+    //   return alert("Acara tidak aktif.");
+    // }
+
+    const eventId = event.data?.eventId;
+    if (!eventId) {
+      return alert("Event tidak ditemukan.");
     }
 
-    if (scanResult != null && status == "authenticated") {
+    const certificateName = event.data?.name;
+    if (!certificateName) {
+      return alert("Nama sertifiklat tidak ditemukan.");
+    }
+
+    const validUntil = event.data?.validUntil;
+    if (!validUntil) {
+      return alert("Batas berlaku sertifikat tidak ditemukan.");
+    }
+
+    if (certificateId != null && status == "authenticated") {
       claimCertMutation.mutate({
-        eventId: scanResult,
+        id: certificateId,
+        name: certificateName,
+        eventId: eventId,
         userId: user.user.id,
+        validUntil: validUntil,
       });
     }
   };
@@ -60,7 +93,7 @@ const MeCertificateClaim: NextPage = () => {
 
         <div className="flex min-h-[80vh] w-full flex-col gap-y-4">
           <div className="h-fit w-full px-4 pb-5">
-            {scanResult == null && <div className="flex justify-center mt-10">Pindai QR Acara</div>}
+            {certificateId == null && <div className="flex justify-center mt-10">Pindai QR Acara</div>}
             <QrReader
               scanDelay={1000}
               onResult={(result, error) => {
@@ -81,7 +114,7 @@ const MeCertificateClaim: NextPage = () => {
           {/* {userCert.isLoading && <Loading />} */}
           {userCert.isSuccess && event.isSuccess && (
             <div className="flex flex-col items-center gap-y-5 mb-8">
-              <p>{scanResult}</p>
+              <p>{certificateName}</p>
 
               <div className="flex gap-x-4">
                 <button
