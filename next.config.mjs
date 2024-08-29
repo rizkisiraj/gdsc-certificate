@@ -18,6 +18,7 @@ const config = {
       "cdn.discordapp.com",
       "cloudflare-ipfs.com",
       "dafunda.com",
+      "placehold.co"
     ],
   },
   /**

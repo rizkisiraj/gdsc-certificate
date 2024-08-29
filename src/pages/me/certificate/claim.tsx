@@ -70,10 +70,7 @@ const MeCertificateClaim: NextPage = () => {
       return alert("Nama sertifiklat tidak ditemukan.");
     }
 
-    const validUntil = event.data?.validUntil;
-    if (!validUntil) {
-      return alert("Batas berlaku sertifikat tidak ditemukan.");
-    }
+    const validUntil = event.data?.validUntil ?? null;
 
     if (certificateId != null && status == "authenticated") {
       claimCertMutation.mutate({

@@ -104,7 +104,7 @@ export const certificateRouter = createTRPCRouter({
         name: z.string(),
         eventId: z.string(),
         userId: z.string(),
-        validUntil: z.date(),
+        validUntil: z.date().optional().nullable(),
       })
     )
     .mutation(async ({ ctx, input }) => {
