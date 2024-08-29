@@ -94,6 +94,7 @@ model Certificate {
     updatedAt  DateTime  @updatedAt
     userId     String?
     eventId    String
-    User       User?      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    pdflink    String?
+    User       User?     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
     Event      Event     @relation(fields: [eventId], references: [id])
 }

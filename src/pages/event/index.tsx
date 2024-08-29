@@ -44,7 +44,7 @@ const EventIndex: NextPage = () => {
           {events.isError && <ErrorDefault />}
 
           {events.isSuccess && (
-            <div className="box-border flex flex-wrap gap-3">
+            <div className="box-border w-full flex flex-wrap gap-3">
               {events.data.data.map((ev) => (
                 <EventCard
                   id={ev.id}

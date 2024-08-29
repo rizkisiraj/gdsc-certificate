@@ -8,6 +8,7 @@ import Loading from "~/components/loading/loading";
 import ErrorDefault from "~/components/error/error";
 import PaperCertificate from "~/components/certificate/paper.certificate";
 import { animated, useSpring } from "@react-spring/web";
+import PdfViewer from "~/components/pdfviewer/pdfviewer";
 
 const CertificatePage: NextPage = () => {
   const [firstVisible, setFirstVisible] = useState(false);
@@ -28,6 +29,8 @@ const CertificatePage: NextPage = () => {
       },
     }
   );
+
+  
 
   const onsSubmit: FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
@@ -82,6 +85,10 @@ const CertificatePage: NextPage = () => {
             </div>
           </form>
 
+          {certificate.isLoading && certId && <Loading />}
+              {certificate.isError && <ErrorDefault />}
+
+          {certificate.isSuccess && (
           <animated.div
             style={{
               opacity: x.to({ range: [0, 0.5, 1], output: [0, 0, 1] }),
@@ -90,24 +97,15 @@ const CertificatePage: NextPage = () => {
                 output: [0, 0.5, 1],
               }),
             }}
-            className=""
+            className="w-full max-w-screen-md"
           >
-            <div className="">
-              {certificate.isLoading && certId && <Loading />}
-              {certificate.isError && <ErrorDefault />}
-
-              {certificate.isSuccess && (
+            <div className="w-full p-8 bg-blue-300">
                 <>
-                  <PaperCertificate
-                    certificateName={certificate.data.name}
-                    userName={certificate.data.User.name ?? "-"}
-                    eventName={certificate.data.Event.name}
-                    id={certificate.data.id}
-                  />
+                  <PdfViewer certificateLink={certificate.data.pdflink} />
                 </>
-              )}
             </div>
           </animated.div>
+          )}
         </div>
       </MainLayout>
     </>

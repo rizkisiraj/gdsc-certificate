@@ -8,10 +8,12 @@ const Input: React.FC<{
   className?: string;
   disabled?: boolean;
   type: HTMLInputTypeAttribute;
-}> = ({ className, label, name, type, disabled = false }) => (
+  defaultValue?: any;
+}> = ({ className, label, name, type, disabled = false, defaultValue }) => (
   <label className={twMerge("flex flex-col", className)}>
     <span className="mb-2">{label}</span>
     <input
+      defaultValue={defaultValue}
       type={type}
       disabled={disabled}
       name={name}

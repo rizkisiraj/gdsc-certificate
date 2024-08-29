@@ -7,16 +7,16 @@ import 'react-pdf/dist/esm/Page/TextLayer.css';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../../node_modules/pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
 
-export default function PdfViewer() {
+export default function PdfViewer({ certificateLink }:{ certificateLink: string | null}) {
 
     const containerRef = useRef<HTMLDivElement>(null)
     const [containerWidth, setContainerWidth] = useState(100);
 
     const memoizedDocument = useMemo(() => (
-        <Document file="http://localhost:3000/1.pdf">
+        <Document file={certificateLink} loading="Tungu sebentar ya...">
           <Page width={containerWidth} pageNumber={1} />
         </Document>
-      ), [containerWidth]);
+      ), [containerWidth, certificateLink]);
 
     useEffect(() => {
         const handleResize = () => {

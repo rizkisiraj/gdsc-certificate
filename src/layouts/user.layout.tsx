@@ -8,7 +8,7 @@ import quicksand from "~/fonts/quicksand";
 
 const NAV_MENU = [
   { id: "1", href: "/me/", label: "Dashboard" },
-  { id: "2", href: "/me/certificate", label: "sertifikat" },
+  { id: "2", href: "/me/certificate", label: "Sertifikat" },
 ];
 
 interface Props {

@@ -79,7 +79,8 @@ export const certificateRouter = createTRPCRouter({
         name: z.string(),
         eventId: z.string(),
         userId: z.array(z.string().nullable()),
-        validUntil: z.string().optional(),
+        validUntil: z.string().optional().nullable(),
+        pdfLink: z.string().optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -87,7 +88,8 @@ export const certificateRouter = createTRPCRouter({
         name: input.name,
         eventId: input.eventId,
         userId: id == "unknown" ? null : id,
-        validUntil: new Date(input.validUntil ?? "") ?? null,
+        validUntil: input.validUntil ? new Date(input.validUntil ?? "") : null,
+        pdflink: input.pdfLink
       }));
 
       return ctx.prisma.certificate.createMany({
@@ -110,6 +112,32 @@ export const certificateRouter = createTRPCRouter({
           userId: input.userId,
         },
       });
+    }),
+
+  editCert: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        eventId: z.string(),
+        userId: z.string().nullable(),
+        validUntil: z.string().optional().nullable(),
+        pdfLink: z.string().optional(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.prisma.certificate.update({
+        where: {
+          id: input.id
+        },
+        data: {
+          name: input.name,
+          eventId: input.eventId,
+          userId: input.userId,
+          validUntil: input.validUntil ? new Date(input.validUntil ?? "") : null,
+          pdflink: input.pdfLink
+        }
+      })
     }),
 
   checkCertByUserIdAndEventId: protectedProcedure

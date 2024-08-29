@@ -1,9 +1,13 @@
+'use client'
+
 import { type NextPage } from "next";
 import SEOHead from "~/components/header/SEOheader";
 import AdminLayout from "~/layouts/admin.layout";
 import { api } from "~/utils/api";
 import { type FormEventHandler, useState, useMemo } from "react";
 import Select, { type MultiValue } from "react-select";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { v4 as uuidv4 } from "uuid"
 
 import { Input } from "~/components/form/form";
 import { useRouter } from "next/router";
@@ -22,6 +26,50 @@ const AdminCertificateTambahtPage: NextPage = () => {
     }>
   >([]);
 
+  const [file, setFile] = useState<File | null | undefined>(null);
+  const [isLoading, setIsLoading] = useState(false)
+
+  const Bucket = process.env.NEXT_PUBLIC_AWS_BUCKET_NAME;
+  const s3 = new S3Client({
+    region: process.env.NEXT_PUBLIC_AWS_REGION,
+    credentials: {
+      accessKeyId: process.env.NEXT_PUBLIC_AWS_ACCESS_KEY_ID as string,
+      secretAccessKey: process.env.NEXT_PUBLIC_AWS_SECRET_ACCESS_KEY as string,
+    },
+  });
+
+  const handleUploadLocalFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    if (!e.target.files) return;
+    setFile(e.target.files[0]);
+  };
+
+  const handleUploadS3 = async () => {
+    if (!file) return '';
+    const ext = file?.name.split(".").at(-1);
+    const uid = uuidv4().replace(/-/g, "");
+    const fileName = `${uid}${ext ? "." + ext : ""}`;
+
+    try {
+      const uploadToS3 = new PutObjectCommand({
+        Bucket,
+        Key: fileName,
+        Body: file,
+        ACL: 'public-read',
+        ContentDisposition: 'inline',
+        ContentType: 'application/pdf',
+        
+      });
+      await s3.send(uploadToS3);
+
+      const fileUrl = `https://${Bucket}.s3.${process.env.NEXT_PUBLIC_AWS_REGION}.amazonaws.com/${fileName}`;
+      console.log('File uploaded to:', fileUrl);
+      return fileUrl
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const membersOptionMemo = useMemo(() => {
     if (allMember.data == null) return [];
     const allMemberDummy = allMember.data.map((m) => ({ label: m.name, value: m.id }));
@@ -33,7 +81,7 @@ const AdminCertificateTambahtPage: NextPage = () => {
     return allEvent.data.map((m) => ({ label: m.name, value: m.id }));
   }, [allEvent.data]);
 
-  const onSubmit: FormEventHandler<HTMLFormElement> = (e) => {
+  const onSubmit: FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
 
@@ -41,11 +89,16 @@ const AdminCertificateTambahtPage: NextPage = () => {
     if(ids.length == 0) {
       ids = ['unknown']
     }
+
+    setIsLoading(true)
+    const fileURL = await handleUploadS3()
+
     const data = {
       name: String(form.get("cert_name")),
       eventId: String(form.get("event_id")),
       userId: ids,
-      validUntil: String(form.get("valid_until")),
+      validUntil: form.get("valid_until") ? String(form.get("valid_until")) : null,
+      pdfLink: fileURL
     };
 
     console.log(data);
@@ -53,10 +106,12 @@ const AdminCertificateTambahtPage: NextPage = () => {
     createCertificate
       .mutateAsync(data)
       .then(() => {
+        setIsLoading(false)
         alert("berhasil");
         void router.push("/admin/certificate/");
       })
       .catch((e: unknown) => {
+        setIsLoading(false)
         console.error(e);
         alert("gagal");
       });
@@ -95,7 +150,7 @@ const AdminCertificateTambahtPage: NextPage = () => {
                 <Input
                   label={"Waktu Kadaluarsa"}
                   name={"valid_until"}
-                  type={"datetime-local"}
+                  type={"date"}
                   className="w-full"
                   disabled={isValidUntil}
                 />
@@ -118,13 +173,27 @@ const AdminCertificateTambahtPage: NextPage = () => {
 
               <div>
                 <label>
+                  <span>Sertifikat</span>
+                  <br />
+                  <input
+                type="file"
+                accept=".pdf"
+                onChange={handleUploadLocalFile}
+              />
+                </label>
+            </div>
+
+              <div>
+                <label>
                   <span>Acara</span>
                   <Select options={eventOptionMemo} name="event_id" />
                 </label>
               </div>
 
-              <button type="submit" className="mx-auto w-fit underline">
-                Tambah
+              <button disabled={isLoading} type="submit" className="mx-auto w-fit underline">
+                {
+                  isLoading ? "Loading..." : "Tambah"
+                }
               </button>
             </form>
           </div>
