@@ -111,11 +111,10 @@ export const certificateRouter = createTRPCRouter({
       const existingCertificate = await ctx.prisma.certificate.findFirst({
         where: {
           id: input.id,
-          userId: input.userId,
         },
       });
 
-      if (existingCertificate) {
+      if (existingCertificate?.userId) {
         throw new Error("Sertifikat sudah diklaim oleh pengguna ini.");
       }
 

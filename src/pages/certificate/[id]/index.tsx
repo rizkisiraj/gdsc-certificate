@@ -70,7 +70,7 @@ const CertificateUserPage: NextPage = () => {
                 <div>
                 <div className="flex flex-col items-center gap-8 border border-slate-300 p-6 rounded-md">
                   <div>
-                  <Image width={100} height={100} src={certificate.data.User?.image ?? "https://placehold.co/100"} alt="image profile" className="rounded-full mx-auto mb-4" />
+                  <Image width={100} height={100} src={certificate.data.User?.image ?? "/images/43.png"} alt="image profile" className="rounded-full mx-auto mb-4" />
                   <p className="font-semibold text-lg">{certificate.data.User?.name ?? 'Not Issued'}</p>        
                   </div>
                   <div className="text-center">

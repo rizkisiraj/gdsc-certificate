@@ -118,6 +118,7 @@ const AdminCertificateEditPage: NextPage = () => {
     return allEvent.data.map((m) => ({ label: m.name, value: m.id }));
   }, [allEvent.data]);
 
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises
   const onSubmit: FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
