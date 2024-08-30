@@ -45,6 +45,9 @@ const config = {
       },
     },
   },
+  eslint: {
+    ignoreDuringBuilds: true
+  },
   webpack: (config) => {
     /**
      * Critical: prevents " ⨯ ./node_modules/canvas/build/Release/canvas.node

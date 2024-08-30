@@ -99,7 +99,7 @@ const AdminCertificateEditPage: NextPage = () => {
       });
       await s3.send(uploadToS3);
 
-      const fileUrl = `https://${Bucket}.s3.${process.env.NEXT_PUBLIC_AWS_REGION}.amazonaws.com/${fileName}`;
+      const fileUrl = `https://${Bucket ?? ''}.s3.${process.env.NEXT_PUBLIC_AWS_REGION ?? ''}.amazonaws.com/${fileName ?? ''}`;
       console.log('File uploaded to:', fileUrl);
       return fileUrl
     } catch (error) {

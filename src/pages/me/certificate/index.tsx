@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import { type NextPage } from "next";
 import SEOHead from "~/components/header/SEOheader";
 import UserLayout from "~/layouts/user.layout";

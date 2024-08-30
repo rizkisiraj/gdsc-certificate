@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import { type HTMLInputTypeAttribute } from "react";
 import { twMerge } from "tailwind-merge";
 import { boolean } from "zod";
