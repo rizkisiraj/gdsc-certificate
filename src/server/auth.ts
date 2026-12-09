@@ -3,6 +3,7 @@ import {
   getServerSession,
   type NextAuthOptions,
   type DefaultSession,
+  type Session,
 } from "next-auth";
 import DiscordProvider from "next-auth/providers/discord";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
@@ -70,6 +71,37 @@ export const authOptions: NextAuthOptions = {
 };
 
 /**
+ * Local development only: skip Discord login and treat every request as a seeded admin user.
+ * Enable with DEV_AUTH_BYPASS="true" in .env (ignored outside NODE_ENV=development).
+ */
+export const isDevAuthBypass =
+  env.NODE_ENV === "development" && env.DEV_AUTH_BYPASS === "true";
+
+export const getDevSession = async (): Promise<Session> => {
+  const user = await prisma.user.upsert({
+    where: { id: "dev-admin" },
+    update: {},
+    create: {
+      id: "dev-admin",
+      name: "Dev Admin",
+      email: "dev-admin@localhost",
+      role: "admin",
+    },
+  });
+
+  return {
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      image: user.image,
+      role: user.role,
+    },
+    expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+  };
+};
+
+/**
  * Wrapper for `getServerSession` so that you don't need to import the `authOptions` in every file.
  *
  * @see https://next-auth.js.org/configuration/nextjs
@@ -78,5 +110,6 @@ export const getServerAuthSession = (ctx: {
   req: GetServerSidePropsContext["req"];
   res: GetServerSidePropsContext["res"];
 }) => {
+  if (isDevAuthBypass) return getDevSession();
   return getServerSession(ctx.req, ctx.res, authOptions);
 };
